@@ -13,6 +13,7 @@ from src.optim import fator_lr
 from src.config import REPORTS, FIG
 
 OUT = Path(__file__).parent
+IMG = OUT / "img"
 (OUT / "_png").mkdir(exist_ok=True)
 R = json.load(open(REPORTS / "resultado_final.json")); T = R["teste"]
 BG, FG, AC, AC2, MUT = "#0f172a", "#f1f5f9", "#38bdf8", "#fbbf24", "#94a3b8"
@@ -83,10 +84,55 @@ bullets(f, ["Prever o resultado de uma partida do Campeonato Brasileiro a partir
             "Métricas: acurácia, log loss (critério primário de seleção) e macro-F1; extras: Brier, ECE",
             "Risco central: vazamento temporal; toda decisão do projeto gira em torno de evitá-lo"])
 
-# 3 dataset
+# 3 trabalhos relacionados — Tax & Joustra
+REF_TAX = ("Tax, Niek & Joustra, Yme. (2015). Predicting The Dutch Football Competition Using Public Data: A Machine Learning Approach. "
+           "10.13140/RG.2.1.1383.4729.\nhttps://www.researchgate.net/publication/282026611_Predicting_The_Dutch_Football_Competition_Using_Public_Data_A_Machine_Learning_Approach")
+REF_MCC = ("Mccabe, Alan & Trevathan, Jarrod. (2008). Artificial Intelligence in Sports Prediction. 1194-1197. 10.1109/ITNG.2008.203.\n"
+           "https://www.researchgate.net/publication/220841301_Artificial_Intelligence_in_Sports_Prediction")
+
+
+def pagina_pdf(f, nome, rect):
+    p = IMG / nome
+    if p.exists():
+        imagem(f, p, rect)
+    else:
+        x, y, w, h = rect
+        box(f, x, y, w, h, "[imagem da 1ª página\nda pesquisa — pendente]", AC2, 11)
+
+
+f = slide("Trabalhos relacionados (1/2): Tax & Joustra (2015)")
+pagina_pdf(f, "tax.png", [0.05, 0.25, 0.29, 0.58])
+f.text(0.05, 0.2, REF_TAX, fontsize=8.5, color=MUT, va="top", linespacing=1.4, wrap=True)
+bullets(f, ["Predição da Eredivisie (Holanda) com dados públicos de 13 temporadas e classificação em 3 classes (vitória / empate / derrota)",
+            "Esta pesquisa auxiliou na definição das features do nosso projeto: forma recente, % V/E/D em casa e fora, confrontos diretos e posição na tabela",
+            "Avaliação respeitando a ordem cronológica (sem validação cruzada comum): mesma preocupação de evitar vazamento temporal",
+            "Acurácia relatada com MLP: 54,7%",
+            "Nenhum modelo conseguiu prever empates (classe de ≈22%)"], x=0.38, y=0.80, size=13.5, gap=0.075, wrap=92)
+
+# 4 trabalhos relacionados — McCabe & Trevathan
+f = slide("Trabalhos relacionados (2/2): McCabe & Trevathan (2008)")
+pagina_pdf(f, "mccabe.png", [0.05, 0.25, 0.29, 0.58])
+f.text(0.05, 0.2, REF_MCC, fontsize=8.5, color=MUT, va="top", linespacing=1.4, wrap=True)
+bullets(f, ["MLPs para prever resultados de NRL, AFL, Super Rugby e Premier League usando só features objetivas",
+            "Esta pesquisa também auxiliou na definição das features: desempenho nos últimos n jogos, ranking na tabela, desempenho em casa × fora e mando de campo",
+            "Na literatura que o artigo cita, o melhor resultado de redes neurais foi de 58% de acerto (melhor caso)",
+            "Especialistas humanos acertam entre 60% e 65% (NRL, AFL, Super Rugby); no futebol (Premier League), entre 50% e 55%",
+            "Empates exigem tratamento específico (limiar entre as notas dos times)"], x=0.38, y=0.80, size=13.5, gap=0.075, wrap=92)
+
+# 5 aplicações semelhantes
+f = slide("Aplicações semelhantes com o mesmo dataset")
+bullets(f, ["Dataset do Brasileirão (datalake brasileirao-dataset) usado por outras análises públicas no Kaggle:"], size=15, gap=0.08)
+tabela(f, [["Previsão Brasileirão: Forest e MLP com embeddings", "rodrigoazs", "kaggle.com/code/rodrigoazs/previsao-brasileirao-forest-e-mlp-com-embeddings"],
+           ["Modelo de previsão para o Campeonato Brasileiro", "sslp23", "kaggle.com/code/sslp23/modelo-de-previs-o-para-o-campeonato-brasileiro"]],
+       ["Notebook", "Autor", "Endereço"], (0.04, 0.5, 0.92, 0.22), size=10.5, colw=[0.36, 0.12, 0.52])
+bullets(f, ["Mostram que o mesmo dado já foi explorado com Random Forest e MLP no contexto brasileiro",
+            "Nosso diferencial: protocolo temporal estrito (divisão por temporada, teste único com trava), ablação de regularização, Muon + AdamW e avaliação por log loss e calibração",
+            "Escopo deste slide: títulos e autores dos notebooks; os resultados deles não são comparados aqui"], y=0.42, size=14, gap=0.1, wrap=100)
+
+# 6 dataset
 f = slide("Dataset e features")
 bullets(f, ["9.528 partidas · 2003–2026 · 56 features numéricas (metadados descartados)",
-            "Cada feature usa apenas informação anterior à partida (prefixos mandante_ / visitante_ por time):"], gap=0.07)
+            "Cada feature usa apenas informação anterior à partida (prefixos mandante_ / visitante_ por time):"], gap=0.065, size=15)
 tabela(f, [["Forma recente", "pontos / saldo de gols / % vitórias (5 e 10 jogos)"],
            ["Temporada", "V/E/D e jogos acumulados antes da partida"],
            ["Casa × fora", "% V/E/D como mandante e como visitante"],
@@ -95,7 +141,10 @@ tabela(f, [["Forma recente", "pontos / saldo de gols / % vitórias (5 e 10 jogos
            ["Descanso", "dias desde o último jogo"],
            ["Confronto direto", "últimos 5 H2H (+ flag 'sem histórico')"],
            ["Cold start", "5 flags binárias (início de temporada / sem histórico)"]],
-       ["Grupo", "Conteúdo"], (0.05, 0.08, 0.9, 0.55), size=12, colw=[0.25, 0.75])
+       ["Grupo", "Conteúdo"], (0.05, 0.30, 0.9, 0.30), size=10.5, colw=[0.25, 0.75])
+bullets(f, ["Fonte: datalake do Brasileirão (github.com/leeofernandes1980/brasileirao-dataset)",
+            "O dataset histórico cobre as partidas até 2023 (CSV, 2003–2023)",
+            "Resultados de 2024 a 2026 (até 27/11/2026) foram obtidos pela API SofaScore (sofascore6, via RapidAPI)"], y=0.26, size=13, gap=0.065, wrap=100)
 
 # 4 protocolo
 f = slide("Protocolo anti-vazamento: divisão temporal")
@@ -129,8 +178,52 @@ box(f, xs[4], 0.55, 0.2, 0.15, "CrossEntropyLoss\n(softmax interno)\nSoftmax só
 for a, b in zip(xs[:4], xs[1:]): seta(f, a + 0.125, 0.625, b - 0.005, 0.625)
 bullets(f, ["Bloco: [Linear → LayerNorm → ativação → Dropout] × L → Linear(3); rótulo como índice inteiro",
             "Inicialização He (kaiming_normal_, bias 0); perda inicial medida 1,108 ≈ ln 3 = 1,0986",
-            "Modelo final: 2 camadas ocultas de 64 (≈ 9 mil parâmetros); SiLU escolhida na busca (ReLU era o padrão)",
+            "Modelo final: 2 camadas ocultas de 64 (8.259 parâmetros); SiLU escolhida na busca (ReLU era o padrão)",
             "Largura e profundidade foram buscadas: 6 topologias, de (64,64) a (256,128,64)"], y=0.45, size=14, gap=0.075)
+
+# T1 hiperparâmetros e treinamento
+f = slide("Hiperparâmetros finais e treinamento")
+tabela(f, [["Entrada / camadas ocultas", "56 → 64 → 64 → 3", "busca (6 topologias)"],
+           ["Ativação · normalização · dropout", "SiLU · LayerNorm · 0,5", "busca / especificação"],
+           ["Otimizador", "Muon (7.680 pesos) + AdamW (579)", "especificação + busca"],
+           ["Learning rate · weight decay", "1e-3 · 0,01", "busca"],
+           ["Batch", "64 (102 passos por época)", "busca"],
+           ["Scheduler", "WSD: warmup 5%, decay cosseno 30%, piso 1%", "especificação"],
+           ["Épocas", "máx. 60 · Early Stopping (paciência 10)", "validação"],
+           ["Época do melhor modelo", "≈ 20,4 na média → retreino com 20 épocas", "validação (5 sementes)"],
+           ["Sementes", "5 (0–4); ensemble das probabilidades no teste", "protocolo"]],
+       ["Item", "Valor", "Origem"], (0.04, 0.3, 0.92, 0.5), size=11.5, colw=[0.3, 0.45, 0.25])
+bullets(f, ["Early Stopping para por volta da época 20, antes do início do decaimento do WSD (época 42 de 60): na prática o lr fica no platô",
+            "Retreino final em treino+validação (7.645 jogos), 20 épocas fixas, sem Early Stopping (não há validação separada)"], y=0.27, size=13, gap=0.08, wrap=105)
+
+# T2 parâmetros
+f = slide("Escolha técnica: tamanho do modelo e nº de parâmetros")
+tabela(f, [["Linear 56 → 64", "3.584 + 64", "3.648"], ["LayerNorm (64)", "64 + 64", "128"], ["Linear 64 → 64", "4.096 + 64", "4.160"],
+           ["LayerNorm (64)", "64 + 64", "128"], ["Dropout 0,5", "—", "0"], ["Linear 64 → 3 (saída)", "192 + 3", "195"], ["Total", "", "8.259"]],
+       ["camada", "pesos + bias", "parâmetros"], (0.04, 0.38, 0.55, 0.42), size=12, dest=6, colw=[0.45, 0.3, 0.25])
+bullets(f, ["Modelo pequeno de propósito: 6.505 jogos de treino (≈ 0,8 amostra por parâmetro)",
+            "Sobreajuste é o principal risco (log loss 3,69 sem regularização)",
+            "A busca testou de (64,64) a (256,128,64): nenhum modelo maior superou o pequeno além do ruído entre sementes",
+            "Muon atua nas 2 matrizes ocultas (7.680 pesos); AdamW em saída, bias e LayerNorm (579)"], x=0.62, y=0.76, size=12.5, gap=0.1, wrap=88)
+
+# T3 ativação e inicialização
+f = slide("Escolha técnica: função de ativação e inicialização")
+bullets(f, ["Especificação: ReLU, aberta a alternativas; a busca comparou ReLU, GELU e SiLU",
+            "Escolhida: SiLU (x · sigmoide(x)): suave, sem região de gradiente zero como a ReLU",
+            "- diferença para as outras no log loss de validação (≈ 0,001) está dentro do ruído; a escolha segue a regra predefinida da busca",
+            "Inicialização He (kaiming_normal_, bias = 0), pensada para ReLU; mantida com SiLU (comportamento semelhante)",
+            "Saída: logits crus → nn.CrossEntropyLoss (softmax interno); Softmax só para exibir probabilidades",
+            "Checagem: com a inicialização, a perda inicial é 1,108 ≈ ln 3 = 1,0986 (3 classes equiprováveis)"], size=15, gap=0.1, wrap=100)
+
+# T4 normalização
+f = slide("Escolha técnica: normalização")
+bullets(f, ["Nas entradas: log1p nos dias de descanso (cauda pesada) + z-score; média e desvio calculados SÓ no treino; 5 binárias ficam 0/1",
+            "Nas camadas: LayerNorm após cada Linear, antes da ativação",
+            "- normaliza por amostra, sem depender do batch (batch pequeno, 64) e sem estatísticas móveis",
+            "Evidência da ablação (validação, 5 sementes):",
+            "- LayerNorm isolada: log loss 3,71 vs 3,69 do baseline (sem ganho sozinha)",
+            "- 'todos − LayerNorm': 1,0406 vs 1,0397 com todos (diferença ≈ 0,001, no ruído)",
+            "Decisão: mantida por exigência da especificação e por estabilizar as ativações; o ganho medido é pequeno"], size=15, gap=0.09, wrap=100)
 
 # 7 otimização
 f = slide("Otimizadores e scheduler")
@@ -212,6 +305,30 @@ bullets(f, [f"ECE do MLP principal ≈ {T['MLP (principal)']['ece']:.3f}; Brier 
             "Probabilidades razoavelmente calibradas: o valor do modelo está nas probabilidades, não na classe dura",
             "Acurácia 0,484 é só ≈1 p.p. acima de 'sempre mandante'"], x=0.5, y=0.7, size=15, gap=0.12, wrap=60)
 
+# C1 comparação com a literatura
+f = slide("Nosso resultado frente às pesquisas")
+ax = f.add_axes([0.2, 0.36, 0.7, 0.42])
+rot = ["Especialistas humanos\n(60–65%, rugby/AFL)", "Redes neurais, melhor caso\n(58%, McCabe & Trevathan)", "MLP, Tax & Joustra\n(54,7%, Eredivisie)", "Nosso MLP\n(48,4%, Brasileirão)", "Sempre mandante\n(47,4%, nosso teste)"]
+val = [62.5, 58.0, 54.7, 48.4, 47.4]
+cores = ["#64748b", "#a78bfa", "#38bdf8", "#22c55e", "#475569"]
+ax.barh(rot[::-1], val[::-1], color=cores[::-1]); ax.set_xlim(40, 66); ax.set_xlabel("acurácia (%)")
+ax.errorbar([62.5], [4], xerr=[[2.5], [2.5]], color=FG, capsize=4)
+for i, v in enumerate(val[::-1]): ax.text(v + 0.3, i, "60–65" if v == 62.5 else f"{v:.1f}".replace(".", ","), va="center", fontsize=11, color=FG)
+for s in ("top", "right"): ax.spines[s].set_visible(False)
+bullets(f, ["Nossa acurácia é menor, mas os estudos não são diretamente comparáveis: ligas, épocas, esportes e protocolos diferentes",
+            "No futebol, humanos acertam 50–55% (McCabe & Trevathan); com 3 classes e empates, nosso 48,4% fica ≈ 1 p.p. acima de 'sempre mandante'"],
+        y=0.28, size=12.5, gap=0.085, wrap=112)
+f.text(0.05, 0.07, "Valores de acurácia: nosso teste (reports/teste_final.txt) e dados reportados nos artigos.", fontsize=10, color=MUT)
+
+# C2 valor do projeto
+f = slide("Por que o projeto tem valor mesmo com acurácia modesta")
+bullets(f, ["Prever futebol é intrinsecamente ruidoso: as próprias pesquisas ficam em 50–58%, e o empate nunca é previsto",
+            "Resultado honesto: teste único e travado, divisão temporal, auditoria de vazamento; nada de acurácia inflada por validação cruzada",
+            "Avaliamos probabilidades, não só acertos: log loss 1,029 < prior 1,058 e calibração razoável (ECE 0,034)",
+            "Ablação e busca documentam o que funciona (Dropout e Early Stopping: log loss 3,69 → 1,04) e o que não faz diferença",
+            "Comparação com regressão logística mostra o limite: o gargalo está nas features, não na arquitetura",
+            "Tudo reprodutível: código, relatórios, figuras e documentação viva do passo a passo"], size=15, gap=0.1, wrap=100)
+
 # 16 conclusões
 f = slide("Conclusões, limitações e próximos passos")
 bullets(f, ["Pipeline completo e sem vazamento: divisão temporal, pré-processamento no treino, teste único com trava",
@@ -228,8 +345,28 @@ tabela(f, [["src.audit", "auditoria de vazamento"], ["src.sanidade", "testes de 
 bullets(f, ["Documentação viva: docs/IMPLEMENTACAO.md · especificação: docs/ESPECIFICACAO-TECNICA.md",
             "MLP_WORKERS (padrão 4) controla o paralelismo · MLP_DEVICE=cuda usa GPU"], y=0.25, size=13, gap=0.07)
 
-with PdfPages(OUT / "slides.pdf") as pdf:
+# R referências
+f = slide("Referências")
+refs = [("Datalake do Brasileirão (histórico até 2023)", "https://github.com/leeofernandes1980/brasileirao-dataset"),
+        ("Tax, N. & Joustra, Y. (2015). Predicting The Dutch Football Competition Using Public Data: A Machine Learning Approach. 10.13140/RG.2.1.1383.4729.",
+         "https://www.researchgate.net/publication/282026611_Predicting_The_Dutch_Football_Competition_Using_Public_Data_A_Machine_Learning_Approach"),
+        ("McCabe, A. & Trevathan, J. (2008). Artificial Intelligence in Sports Prediction. 1194-1197. 10.1109/ITNG.2008.203.",
+         "https://www.researchgate.net/publication/220841301_Artificial_Intelligence_in_Sports_Prediction"),
+        ("API SofaScore (sofascore6, RapidAPI): resultados das partidas de 2024 a 2026", "https://rapidapi.com/rapidapi-org1-rapidapi-org-default/api/sofascore6"),
+        ("Kaggle: Previsão Brasileirão: Forest e MLP com embeddings (rodrigoazs)", "https://www.kaggle.com/code/rodrigoazs/previsao-brasileirao-forest-e-mlp-com-embeddings"),
+        ("Kaggle: Modelo de previsão para o Campeonato Brasileiro (sslp23)", "https://www.kaggle.com/code/sslp23/modelo-de-previs-o-para-o-campeonato-brasileiro")]
+y = 0.82
+import textwrap
+for i, (t, u) in enumerate(refs, 1):
+    f.text(0.05, y, f"[{i}] " + "\n      ".join(textwrap.wrap(t, 105)), fontsize=12.5, color=FG, va="top", linespacing=1.3)
+    nl = len(textwrap.wrap(t, 105))
+    f.text(0.08, y - 0.036 * nl - 0.005, "\n".join(textwrap.wrap(u, 125)), fontsize=9.5, color=AC, va="top")
+    y -= 0.034 * nl + 0.03 * len(textwrap.wrap(u, 125)) + 0.04
+
+FALTAM = not all((IMG / n).exists() for n in ("tax.png", "mccabe.png"))
+SAIDA = "slides_rascunho.pdf" if FALTAM else "slides.pdf"
+with PdfPages(OUT / SAIDA) as pdf:
     for i, fg in enumerate(pages):
         pdf.savefig(fg, facecolor=BG)
         fg.savefig(OUT / "_png" / f"s{i+1:02d}.png", dpi=55, facecolor=BG)
-print(len(pages), "slides")
+print(len(pages), "slides ->", SAIDA)
