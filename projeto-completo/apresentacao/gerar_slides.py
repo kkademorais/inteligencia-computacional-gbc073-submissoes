@@ -340,10 +340,19 @@ bullets(f, ["Pipeline completo e sem vazamento: divisão temporal, pré-processa
 # 17 reprodutibilidade
 f = slide("Reprodutibilidade")
 tabela(f, [["src.audit", "auditoria de vazamento"], ["src.sanidade", "testes de sanidade"], ["src.exp_ablacao", "ablação (validação)"], ["src.exp_busca 40", "busca de hiperparâmetros"],
-           ["src.exp_extras", "otimizador / scheduler / class_weight"], ["src.final", "baselines + teste único (com trava)"], ["src.figuras", "figuras"]],
-       ["python -m …", "etapa"], (0.08, 0.32, 0.84, 0.5), size=13, colw=[0.35, 0.65])
+           ["src.exp_extras", "otimizador / scheduler / class_weight"], ["src.final", "baselines + teste único (com trava)"], ["src.figuras", "figuras"], ["src.salvar_modelo", "treina e salva o modelo final"], ["src.prever", "previsão interativa de uma partida"]],
+       ["python -m …", "etapa"], (0.08, 0.3, 0.84, 0.52), size=12.5, colw=[0.35, 0.65])
 bullets(f, ["Documentação viva: docs/IMPLEMENTACAO.md · especificação: docs/ESPECIFICACAO-TECNICA.md",
-            "MLP_WORKERS (padrão 4) controla o paralelismo · MLP_DEVICE=cuda usa GPU"], y=0.25, size=13, gap=0.07)
+            "MLP_WORKERS (padrão 4) controla o paralelismo · MLP_DEVICE=cuda usa GPU", "Passo a passo completo: docs/COMO_EXECUTAR.md"], y=0.25, size=13, gap=0.07)
+
+# L log de execução do script de previsão
+f = slide("Demonstração: log de execução da previsão")
+imagem(f, IMG / "log-execucao.png", [0.03, 0.1, 0.65, 0.74])
+bullets(f, ["python -m src.prever: o usuário digita o índice do mandante e do visitante",
+            "Exemplo: Vasco (19) × Flamengo (10), simulado em 28/11/2026",
+            "O script mostra as estatísticas de cada time antes da partida e as probabilidades das 3 classes",
+            "Previsão: mandante 32,7% · visitante 36,4% · empate 30,9%",
+            "Modelo: ensemble de 5 MLPs treinados em 2003–2021"], x=0.7, y=0.80, size=12, gap=0.07, wrap=88)
 
 # R referências
 f = slide("Referências")
