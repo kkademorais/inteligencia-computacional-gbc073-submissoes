@@ -1,0 +1,8 @@
+jogos_temporada igual: 1.0000
+vitorias_temporada igual: 1.0000
+pontos_tabela igual (sem ajuste punitivo): 0.9872
+forma_pontos_5 (>=5 jogos na temp.) bate: 1.0000
+posicao_tabela == ranking estritamente anterior (diferença de empates ignorada): 0.9193
+posicao_tabela == ranking COM jogos do mesmo dia (variante vazada): 0.3698
+|dif| <= 1 posição: 0.9873
+resultado coerente com placar: 1.0000

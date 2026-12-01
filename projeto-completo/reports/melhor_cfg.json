@@ -1,0 +1,20 @@
+{
+ "hidden": [
+  64,
+  64
+ ],
+ "act": "silu",
+ "layernorm": true,
+ "dropout": 0.5,
+ "wd": 0.01,
+ "lr": 0.001,
+ "batch": 64,
+ "epochs": 60,
+ "opt": "muon",
+ "muon_primeira": true,
+ "sched": "wsd",
+ "es": true,
+ "patience": 10,
+ "class_weight": false,
+ "parar_em": 0
+}
